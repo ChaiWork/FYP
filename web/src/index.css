@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+    color: #1a2433;
+    background-color: #f6f7f4;
+  }
+
+  /* Theme focus rings and scrollbars to match CareBeacon palette */
+  *:focus-visible {
+    outline: 2px solid #10233e;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #eef1ec;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c3cbd6;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8b98a8;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

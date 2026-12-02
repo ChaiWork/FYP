@@ -1,0 +1,51 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: carebeacon-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-carebeacon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-carebeacon_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-carebeacon}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-carebeacon} -d ${POSTGRES_DB:-carebeacon}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: carebeacon-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env.example
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-carebeacon}:${POSTGRES_PASSWORD:-carebeacon_dev_pw}@db:5432/${POSTGRES_DB:-carebeacon}
+      AUTO_SEED_DEMO: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/reports:/app/reports
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: carebeacon-web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:
